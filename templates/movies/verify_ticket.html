@@ -1,0 +1,11 @@
+{% extends "users/basic.html" %}
+{% block content %}
+<div class="py-5 text-center">
+  {% if bookings %}
+    <h2 class="text-success">Valid ticket</h2>
+    {% for b in bookings %}<p>{{ b.movie.name }} · {{ b.theater.name }} · Seat {{ b.seat.seat_number }}</p>{% endfor %}
+  {% else %}
+    <h2 class="text-danger">Ticket not valid</h2>
+  {% endif %}
+</div>
+{% endblock %}

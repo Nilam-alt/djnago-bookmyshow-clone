@@ -1,0 +1,8 @@
+venv/
+.venv/
+.env
+neon.txt
+backup.sql
+__pycache__/
+staticfiles/
+db.sqlite3

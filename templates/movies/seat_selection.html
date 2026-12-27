@@ -1,170 +1,46 @@
-{% extends "users/basic.html" %} {% block content %}
-<div class="container mt-5">
-  <div class="row">
-    <div class="col-lg-8 mx-auto">
-      <!-- Movie and Theater Info -->
-      <div class="card mb-4">
-        <div class="card-body">
-          <div
-            class="d-flex justify-content-between align-items-center flex-wrap"
-          >
-            <div>
-              <h4 class="card-title">{{ theaters.movie.name }}</h4>
-              <p class="card-text text-muted">
-                {{ theaters.name }} | {{ theaters.time }}
-              </p>
-            </div>
-            <div class="mt-2 mt-sm-0">
-              <button class="btn btn-outline-primary me-2 mb-2 mb-sm-0">
-                2D
-              </button>
-              <button class="btn btn-outline-primary me-2 mb-2 mb-sm-0">
-                3D
-              </button>
-              <button class="btn btn-outline-primary mb-2 mb-sm-0">
-                IMAX 3D
-              </button>
-              <button class="btn btn-outline-primary mb-2 mb-sm-0">
-                {{seats|length}} Tickets
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Seat Selection -->
-      <div class="card">
-        <div class="card-body">
-          <h5 class="card-title text-center mb-4">Select Your Seats</h5>
-          <div class="screen">All eyes this way please!</div>
-
-          <form method="POST">
-            {% csrf_token %}
-            <div class="d-flex justify-content-center flex-wrap mb-4">
-              {% for seat in seats %}
-              <div class="seat {% if seat.is_booked %}sold{% endif %}">
-                {% if not seat.is_booked %}
-                <input
-                  type="checkbox"
-                  name="seats"
-                  value="{{ seat.id }}"
-                  class="d-none"
-                  id="seat-{{ seat.id }}"
-                />
-                <label
-                  for="seat-{{ seat.id }}"
-                  class="w-100 h-100 d-flex align-items-center justify-content-center"
-                  >{{ seat.seat_number }}</label
-                >
-                {% else %} {{ seat.seat_number }} {% endif %}
-              </div>
-              {% endfor %}
-            </div>
-
-            <!-- Seat Legend -->
-            <div class="d-flex justify-content-center mb-4">
-              <div class="d-flex align-items-center me-4">
-                <div class="seat" style="background-color: white"></div>
-                <span class="ms-2">Available</span>
-              </div>
-              <div class="d-flex align-items-center me-4">
-                <div class="seat selected"></div>
-                <span class="ms-2">Selected</span>
-              </div>
-              <div class="d-flex align-items-center">
-                <div class="seat sold"></div>
-                <span class="ms-2">Sold</span>
-              </div>
-            </div>
-
-            <!-- Book Button -->
-            <div class="text-center">
-              <button type="submit" class="btn btn-success btn-lg">
-                Book Selected Seats
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+{% extends "users/basic.html" %}
+{% block content %}
 <style>
-  body {
-    font-family: Arial, sans-serif;
-  }
-  .seat {
-    width: 30px;
-    height: 30px;
-    border: 1px solid #28a745;
-    margin: 3px;
-    text-align: center;
-    line-height: 30px;
-    cursor: pointer;
-    border-radius: 5px;
-    transition: background-color 0.3s, color 0.3s;
-  }
-  .seat:hover {
-    background-color: #28a745;
-    color: white;
-  }
-  .seat.selected {
-    background-color: #28a745;
-    color: white;
-  }
-  .seat.sold {
-    background-color: #ccc;
-    cursor: not-allowed;
-  }
-  .screen {
-    margin: 20px 0;
-    background-color: #ccc;
-    height: 50px;
-    text-align: center;
-    line-height: 50px;
-    color: #666;
-  }
-  .footer {
-    background-color: #333;
-    color: #ccc;
-    padding: 20px 0;
-  }
-  .footer a {
-    color: #ccc;
-    text-decoration: none;
-  }
-  .footer a:hover {
-    text-decoration: underline;
-  }
-  .footer .col-md-2,
-  .footer .col-md-3 {
-    margin-bottom: 20px;
-  }
-  .footer .social-icons i {
-    font-size: 20px;
-    margin: 0 10px;
-  }
+.page{max-width:640px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.seat input{display:none}
+.seat span{display:block;padding:10px 0;border-radius:4px;font-size:12px;color:#fff;background:#28a745;cursor:pointer}
+.seat input:checked+span{background:#007bff}
+.booked span{background:#6c757d!important}
+.reserved span{background:#fd7e14!important}
+.page button{margin-top:16px;padding:12px 24px;border:0;border-radius:6px;background:#dc3545;color:#fff;font-size:16px}
+.error{color:#c00}
+@media(max-width:420px){.grid{grid-template-columns:repeat(5,1fr)}}
 </style>
-<!-- <h1>Seats for {{theater.name}} - {{theater.movie.name}}</h1>
-{% if error %}
-<p style="color:red;">{{error}}</p>
-{% endif %}
-<form method="POST">
-    {% csrf_token %}
-    <ul>
-        {% for seat in seats %}
-        <li>
-          Seats{{seat.seat_number}}:
-          {% if seat.is_booked %}
-          <strong>Booked seat {{seat.seat_number}}</strong>
-          {% else %}
-          <input type="checkbox" name="seats" value="{{seat.id}}">
-          <strong>Available seat {{seat.seat_number}}</strong>
-          {% endif%}
-        </li>
-        {% endfor %}
-      </ul>
-      <button type="submit">Book selected seats</button>
-</form> -->
-
+<div class="page text-center">
+<h2>{{ theaters.movie.name }}</h2>
+<p>{{ theaters.name }} · {{ theaters.time|date:"d M Y, h:i A" }} · ₹{{ theaters.price }}</p>
+{% for message in messages %}<p class="error">{{ message }}</p>{% endfor %}
+<p>Green: available · Blue: selected · Orange: reserved · Grey: booked</p>
+<form method="post">{% csrf_token %}
+<div class="grid">
+{% for seat in seats %}
+<label class="seat {{ seat.state }}" data-id="{{ seat.id }}">
+<input type="checkbox" name="seats" value="{{ seat.id }}" {% if seat.state == 'mine' %}checked{% endif %} {% if seat.state == 'booked' or seat.state == 'reserved' %}disabled{% endif %}>
+<span>{{ seat.seat_number }}</span></label>
+{% empty %}<p>No seats added for this show.</p>{% endfor %}
+</div>
+<button type="submit">Hold seats for 2 minutes and pay</button>
+</form>
+</div>
+<script>
+setInterval(async () => {
+  const response = await fetch("{% url 'seat_status' theaters.id %}");
+  if (!response.ok) return;
+  const states = await response.json();
+  document.querySelectorAll(".seat").forEach(label => {
+    const state = states[label.dataset.id];
+    const box = label.querySelector("input");
+    const taken = state === "booked" || state === "reserved";
+    label.className = "seat " + state;
+    box.disabled = taken;
+    if (taken) box.checked = false;
+  });
+}, 4000);
+</script>
 {% endblock %}

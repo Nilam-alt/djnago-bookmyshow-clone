@@ -1,0 +1,60 @@
+{% extends "users/basic.html" %}
+{% block content %}
+<style>
+.page{max-width:420px;margin:auto;padding:24px}
+.page button{width:100%;padding:14px;border:0;border-radius:6px;background:#dc3545;color:#fff;font-size:16px}
+</style>
+<div class="page text-center">
+<h2>{{ show.movie.name }}</h2>
+<p>{{ show.name }} · {{ show.time|date:"d M Y, h:i A" }}</p>
+<p>Seats: {% for seat in seats %}{{ seat.seat_number }} {% endfor %}</p>
+<h3>₹{{ payment.amount }}</h3>
+<p>Time left: <b id="timer"></b></p>
+<button id="pay">Pay now</button>
+<p><a href="{% url 'book_seats' show.id %}">Change seats</a></p>
+<form id="done" method="post" action="{% url 'payment_success' payment.id %}">{% csrf_token %}</form>
+</div>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+let left = {{ seconds_left }};
+let paid = false;
+const form = document.getElementById("done");
+const token = form.querySelector("[name=csrfmiddlewaretoken]").value;
+function close(outcome) {
+  if (paid) return;
+  fetch("{% url 'payment_closed' payment.id %}", {
+    method: "POST", keepalive: true,
+    headers: {"X-CSRFToken": token, "Content-Type": "application/x-www-form-urlencoded"},
+    body: "outcome=" + outcome
+  }).then(() => location.href = "{% url 'book_seats' show.id %}");
+}
+function tick() {
+  document.getElementById("timer").textContent =
+    Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+  if (left-- <= 0) { document.getElementById("pay").disabled = true; return; }
+  setTimeout(tick, 1000);
+}
+tick();
+document.getElementById("pay").onclick = () => {
+  const checkout = new Razorpay({
+    key: "{{ key_id|escapejs }}",
+    order_id: "{{ payment.order_id|escapejs }}",
+    name: "BookMySeat",
+    timeout: Math.max(left, 1),
+    retry: {enabled: false},
+    handler: response => {
+      paid = true;
+      for (const [name, value] of Object.entries(response)) {
+        const input = document.createElement("input");
+        input.type = "hidden"; input.name = name; input.value = value;
+        form.appendChild(input);
+      }
+      form.submit();
+    },
+    modal: {ondismiss: () => close("cancelled")}
+  });
+  checkout.on("payment.failed", () => close("failed"));
+  checkout.open();
+};
+</script>
+{% endblock %}

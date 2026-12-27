@@ -1,0 +1,18 @@
+{% extends "users/basic.html" %}
+{% block content %}
+<div class="py-4">
+  <h2>My tickets</h2>
+  {% for message in messages %}<div class="alert alert-info">{{ message }}</div>{% endfor %}
+  {% for payment in payments %}
+    <div class="card mb-3"><div class="card-body">
+      {% for b in payment.bookings.all %}
+        <div>{{ b.movie.name }} · {{ b.theater.name }} · {{ b.theater.time|date:"d M Y, h:i A" }} · Seat {{ b.seat.seat_number }} · {{ b.status|title }}</div>
+      {% endfor %}
+      <p class="mb-2">₹{{ payment.amount }} · {{ payment.status|title }} · {{ payment.transaction_id|default:"-" }}</p>
+      {% if payment.status == "success" %}
+        <a class="btn btn-success btn-sm" href="{% url 'download_ticket' payment.id %}">Download ticket</a>
+      {% endif %}
+    </div></div>
+  {% empty %}<p>No payments yet.</p>{% endfor %}
+</div>
+{% endblock %}
