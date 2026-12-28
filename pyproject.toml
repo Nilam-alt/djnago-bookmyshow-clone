@@ -3,6 +3,7 @@ name = "bookmyseat"
 version = "1.0.0"
 requires-python = ">=3.12"
 dependencies = [
+    "anyio",
   "Django>=5.2,<5.3", "dj-database-url", "psycopg[binary]", "Pillow", "python-dotenv",
   "celery[redis]", "razorpay", "setuptools<81", "reportlab", "qrcode",
 ]
