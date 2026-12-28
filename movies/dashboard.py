@@ -42,7 +42,7 @@ def dashboard(request):
 
     totals = in_range.aggregate(
         confirmed=Count("id", filter=Q(status="confirmed")),
-        cancelled=Count("id", filter=Q(status="cancelled")),
+        cancelled=Count("id", filter=Q(status__in=["cancelled", "expired"])),
         revenue=Sum("amount", filter=Q(status="confirmed")))
     refunds = Payment.objects.filter(
         status="refunded", created_at__gte=since, created_at__lt=until
@@ -91,7 +91,7 @@ def dashboard(request):
         "cards": [(label, f'₹{summary[f"r{i}"] or 0}') for i, (label, _) in enumerate(starts)] + [
             ("Revenue in range", f'₹{totals["revenue"] or 0}'),
             ("Confirmed bookings", totals["confirmed"]),
-            ("Cancelled bookings", totals["cancelled"]),
+            ("Cancelled or expired", totals["cancelled"]),
             ("Refunds", f'{refunds["count"]} (₹{refunds["amount"] or 0})'),
         ],
         "tables": tables,
