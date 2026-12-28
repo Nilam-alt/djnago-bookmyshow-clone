@@ -41,7 +41,17 @@
   {% if movies.has_previous %}<a class="btn btn-light" href="?{{ query }}&page={{ movies.previous_page_number }}">Previous</a>{% endif %}
   <span>Page {{ movies.number }} of {{ movies.paginator.num_pages }}</span>
   {% if movies.has_next %}<a class="btn btn-light" href="?{{ query }}&page={{ movies.next_page_number }}">Next</a>{% endif %}
-  {% if recommended %}<h4 class="mt-4">Recommended for you</h4><ul>
-    {% for m in recommended %}<li><a href="{% url 'movie_detail' m.id %}">{{ m.name }}</a></li>{% endfor %}</ul>{% endif %}
+  {% if recommended %}<h4 class="mt-4">Recommended for you</h4><div class="row">
+  {% for m in recommended %}
+  <div class="col-6 col-md-3 mb-4">
+    <a href="/movies/{{ m.id }}/" class="text-decoration-none">
+      <div class="card h-100">
+        {% if m.image %}<img src="{{ m.image.url }}" class="card-img-top" alt="{{ m.name }}" height="250">{% endif %}
+        <div class="card-body p-2 text-center">{{ m.name }}</div>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>{% endif %}
 </div>
 {% endblock %}
