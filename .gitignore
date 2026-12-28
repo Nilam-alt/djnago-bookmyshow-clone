@@ -6,3 +6,5 @@ backup.sql
 __pycache__/
 staticfiles/
 db.sqlite3
+
+db.sqlite3
