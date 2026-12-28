@@ -1,9 +1,14 @@
 from django.urls import path
 
-from . import views
+from . import dashboard, discovery, views
 
 urlpatterns = [
-    path('', views.movie_list, name='movie_list'),
+    path('dashboard/', dashboard.dashboard, name='dashboard'),
+    path('dashboard/export/', dashboard.export_csv, name='export_csv'),
+    path('', discovery.movie_list, name='movie_list'),
+    path('<int:movie_id>/', discovery.movie_detail, name='movie_detail'),
+    path('<int:movie_id>/review/', discovery.save_review, name='save_review'),
+    path('review/<int:review_id>/report/', discovery.report_review, name='report_review'),
     path('<int:movie_id>/theaters', views.theater_list, name='theater_list'),
     path('theater/<int:theater_id>/seats/book/', views.book_seats, name='book_seats'),
     path('theater/<int:theater_id>/seats/status/', views.seat_status, name='seat_status'),

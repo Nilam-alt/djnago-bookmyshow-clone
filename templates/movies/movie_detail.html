@@ -1,0 +1,46 @@
+{% extends "users/basic.html" %}
+{% block content %}
+<div class="py-3">
+  {% for message in messages %}<div class="alert alert-info">{{ message }}</div>{% endfor %}
+  <div class="row">
+    <div class="col-8 col-md-3 mb-3">{% if movie.image %}<img class="img-fluid" src="{{ movie.image.url }}" alt="{{ movie.name }}">{% endif %}</div>
+    <div class="col-md-9">
+      <h2>{{ movie.name }}</h2>
+      <p>⭐ {{ movie.rating }}/10{% if movie.certification %} · {{ movie.certification }}{% endif %}{% if movie.duration %} · {{ movie.duration }} min{% endif %}</p>
+      <p>{% for g in movie.genres.all %}<span class="badge badge-secondary mr-1">{{ g.name }}</span>{% endfor %}
+         {% for l in movie.languages.all %}<span class="badge badge-info mr-1">{{ l.name }}</span>{% endfor %}</p>
+      <p>{{ movie.description|default:"" }}</p>
+      <p><strong>Cast:</strong> {% for c in movie.cast_members.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% empty %}{{ movie.cast }}{% endfor %}</p>
+      <a class="btn btn-danger" href="{% url 'theater_list' movie.id %}">Book tickets</a>
+    </div>
+  </div>
+  {% for poster in movie.posters.all %}<img class="m-1" height="150" src="{{ poster.image_url }}" alt="Poster">{% endfor %}
+  {% if video_id %}<h4 class="mt-4">Trailer</h4>
+  <div class="embed-responsive embed-responsive-16by9">
+    <iframe class="embed-responsive-item" src="https://www.youtube-nocookie.com/embed/{{ video_id }}" title="Trailer"
+      referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+  </div>{% endif %}
+
+  <h4 class="mt-4">Reviews</h4>
+  {% if can_review %}
+  <form method="post" action="{% url 'save_review' movie.id %}" class="mb-3">{% csrf_token %}
+    <select name="rating" class="form-control mb-2" required><option value="">Your rating</option>
+      {% for n in "12345" %}<option value="{{ n }}" {% if own.rating|stringformat:"s" == n %}selected{% endif %}>{{ n }} / 5</option>{% endfor %}</select>
+    <textarea name="comment" class="form-control mb-2" maxlength="1000" required>{{ own.comment }}</textarea>
+    <button class="btn btn-primary">{% if own %}Update review{% else %}Post review{% endif %}</button>
+  </form>
+  {% else %}<p class="text-muted">You can review after booking and watching this movie.</p>{% endif %}
+  {% for r in reviews %}<div class="border rounded p-2 mb-2">
+    <strong>{{ r.user.username }}</strong> · {{ r.rating }}/5
+    {% if r.verified %}<span class="badge badge-success">Verified viewer</span>{% endif %}
+    <div>{{ r.comment }}</div>
+    {% if user.is_authenticated and r.user_id != user.id %}<form method="post" action="{% url 'report_review' r.id %}">{% csrf_token %}
+      <button class="btn btn-link btn-sm p-0">Report</button></form>{% endif %}
+  </div>{% empty %}<p>No reviews yet.</p>{% endfor %}
+
+  {% for title, items in sections %}{% if items %}<h4 class="mt-4">{{ title }}</h4>
+  <div class="row">{% for m in items %}<div class="col-6 col-md-3 mb-3">
+    <a href="{% url 'movie_detail' m.id %}">{% if m.image %}<img class="img-fluid" src="{{ m.image.url }}" alt="{{ m.name }}">{% endif %}<div>{{ m.name }}</div></a>
+  </div>{% endfor %}</div>{% endif %}{% endfor %}
+</div>
+{% endblock %}

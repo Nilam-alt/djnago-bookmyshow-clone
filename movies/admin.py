@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db import transaction
 
 from .models import (Booking, CastMember, Genre, Language, Movie, Payment, Poster,
                      Review, Seat, Theater, WebhookEvent)
@@ -45,8 +46,19 @@ class BookingAdmin(admin.ModelAdmin):
     list_filter = ['status']
 
 
+@admin.action(description='Cancel and refund (simulated)')
+def refund(modeladmin, request, queryset):
+    with transaction.atomic():
+        for payment in queryset.select_for_update().filter(status='success'):
+            Seat.objects.filter(bookings__payment=payment, bookings__status='confirmed').update(is_booked=False)
+            payment.bookings.filter(status='confirmed').update(status='cancelled')
+            payment.status = 'refunded'
+            payment.save(update_fields=['status'])
+
+
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
+    actions = [refund]
     list_display = ['order_id', 'user', 'amount', 'status', 'transaction_id', 'created_at']
     list_filter = ['status']
 

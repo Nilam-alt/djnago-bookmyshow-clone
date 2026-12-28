@@ -8,8 +8,8 @@ from .models import Booking, Payment
 from .tickets import build_ticket
 
 
-@shared_task(autoretry_for=(Exception,), retry_backoff=60,
-             retry_backoff_max=600, max_retries=5)
+@shared_task(autoretry_for=(Exception,), retry_backoff=10,
+             retry_backoff_max=60, max_retries=5)
 def send_ticket_email(payment_id):
     payment = Payment.objects.select_related("user").get(pk=payment_id)
     if payment.ticket_emailed_at:

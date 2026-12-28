@@ -1,0 +1,14 @@
+[project]
+name = "bookmyseat"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+  "Django>=5.2,<5.3", "dj-database-url", "psycopg[binary]", "Pillow", "python-dotenv",
+  "celery[redis]", "razorpay", "setuptools<81", "reportlab", "qrcode",
+]
+
+[tool.vercel]
+entrypoint = "bookmyseat.wsgi:application"
+
+[[tool.vercel.subscribers]]
+entrypoint = "worker:app"

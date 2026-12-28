@@ -3,14 +3,14 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 from django.shortcuts import redirect, render
 
-from movies.models import Booking, Movie
+from movies.discovery import recommended_for
+from movies.models import Booking
 
 from .forms import UserRegisterForm, UserUpdateForm
 
 
 def home(request):
-    movies = Movie.objects.all()
-    return render(request, 'home.html', {'movies': movies})
+    return render(request, 'home.html', {'movies': recommended_for(request)})
 
 
 def register(request):

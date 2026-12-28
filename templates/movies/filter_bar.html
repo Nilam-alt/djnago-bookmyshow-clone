@@ -1,0 +1,54 @@
+<style>
+  .hero { background: linear-gradient(135deg, #1f2340, #5a1e4a); color: #fff; padding: 36px 0 28px; }
+  .hero h1 { font-size: 2rem; font-weight: 700; margin-bottom: 4px; }
+  .hero p { opacity: .8; margin-bottom: 20px; }
+  #searchRow { background: #fff; border-radius: 50px; padding: 6px; flex-wrap: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  #searchRow .form-control { border: 0; box-shadow: none; border-radius: 50px; min-width: 0; }
+  #searchRow .btn, #filterBox .btn-primary { background: #e8365d; border: 0; border-radius: 50px; padding-left: 24px; padding-right: 24px; }
+  .hero summary { display: inline-block; list-style: none; cursor: pointer; margin-top: 14px; padding: 7px 20px; border: 1px solid rgba(255,255,255,.5); border-radius: 50px; }
+  .hero summary::-webkit-details-marker { display: none; }
+  #filterBox { background: #fff; color: #333; border-radius: 16px; padding: 18px; margin-top: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+  #filterBox .form-control { border-radius: 10px; }
+  .section-title { border-bottom: 0; border-left: 5px solid #e8365d; padding: 0 0 0 12px; }
+  .card { border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+</style>
+<div class="hero">
+  <div class="container">
+    <h1>Book your next movie night</h1>
+    <p>Find movies, pick your seats and get your ticket in minutes.</p>
+    <div id="searchRow" class="input-group">
+      <form action="/movies/" method="get" class="d-flex w-100">
+        <input type="search" name="search" class="form-control" placeholder="Search movies by title">
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+    </div>
+    <details>
+      <summary>Filters &#9662;</summary>
+      <div id="filterBox"><a href="/movies/">Open movie filters</a></div>
+    </details>
+  </div>
+</div>
+<script>
+  fetch('/movies/')
+    .then(response => response.text())
+    .then(html => {
+      const page = new DOMParser().parseFromString(html, 'text/html');
+      const source = Array.from(page.querySelectorAll('form'))
+        .find(f => f.querySelector('[name="search"]') && f.querySelector('select'));
+      if (!source) return;
+      const form = document.importNode(source, true);
+      form.id = 'movieFilters';
+      form.setAttribute('action', '/movies/');
+      const search = form.querySelector('[name="search"]');
+      search.setAttribute('form', 'movieFilters');
+      search.className = 'form-control';
+      search.placeholder = 'Search movies by title';
+      const button = document.createElement('button');
+      button.type = 'submit';
+      button.className = 'btn btn-primary';
+      button.textContent = 'Search';
+      button.setAttribute('form', 'movieFilters');
+      document.getElementById('searchRow').replaceChildren(search, button);
+      document.getElementById('filterBox').replaceChildren(form);
+    });
+</script>

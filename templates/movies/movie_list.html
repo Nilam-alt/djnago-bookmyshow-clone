@@ -1,231 +1,47 @@
-
 {% extends "users/basic.html" %}
-
 {% block content %}
-<div class="container py-5">
-
-    <h1 class="text-center mb-4">Discover Movies</h1>
-
-    <form method="GET" action="{% url 'movie_list' %}" class="card card-body shadow-sm mb-4">
-
-        <div class="form-row">
-            <div class="col-md-8 mb-3">
-                <input type="text" name="search" class="form-control"
-                       placeholder="Search movie by title..."
-                       value="{{ request.GET.search|default:'' }}">
-            </div>
-
-            <div class="col-md-4 mb-3">
-                <select name="sort" class="form-control">
-                    <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Most Popular</option>
-                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest Releases</option>
-                    <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Highest Rated</option>
-                    <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
-                    <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
-                </select>
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <select name="genre" class="form-control">
-                    <option value="">All Genres</option>
-                    {% for genre in genres %}
-                    <option value="{{ genre.id }}" {% if request.GET.genre == genre.id|stringformat:"s" %}selected{% endif %}>
-                        {{ genre.name }}
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <select name="language" class="form-control">
-                    <option value="">All Languages</option>
-                    {% for language in languages %}
-                    <option value="{{ language.id }}" {% if request.GET.language == language.id|stringformat:"s" %}selected{% endif %}>
-                        {{ language.name }}
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <input type="text" name="city" class="form-control"
-                       placeholder="City"
-                       value="{{ request.GET.city|default:'' }}">
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <select name="theater" class="form-control">
-                    <option value="">All Theaters</option>
-                    {% for theater in theaters %}
-                    <option value="{{ theater.id }}" {% if request.GET.theater == theater.id|stringformat:"s" %}selected{% endif %}>
-                        {{ theater.name }} - {{ theater.city }}
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <label>Release From</label>
-                <input type="date" name="release_from" class="form-control" value="{{ request.GET.release_from|default:'' }}">
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <label>Release To</label>
-                <input type="date" name="release_to" class="form-control" value="{{ request.GET.release_to|default:'' }}">
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <label>Minimum Rating</label>
-                <select name="min_rating" class="form-control">
-                    <option value="">Any Rating</option>
-                    {% for rating in "12345" %}
-                    <option value="{{ rating }}" {% if request.GET.min_rating == rating %}selected{% endif %}>
-                        {{ rating }}+ Stars
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <label>Show Date</label>
-                <input type="date" name="show_date" class="form-control" value="{{ request.GET.show_date|default:'' }}">
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <label>Show After</label>
-                <input type="time" name="show_after" class="form-control" value="{{ request.GET.show_after|default:'' }}">
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <label>Show Before</label>
-                <input type="time" name="show_before" class="form-control" value="{{ request.GET.show_before|default:'' }}">
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <label>Minimum Ticket Price</label>
-                <input type="number" step="0.01" min="0" name="min_price" class="form-control" placeholder="₹ Min" value="{{ request.GET.min_price|default:'' }}">
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <label>Maximum Ticket Price</label>
-                <input type="number" step="0.01" min="0" name="max_price" class="form-control" placeholder="₹ Max" value="{{ request.GET.max_price|default:'' }}">
-            </div>
-        </div>
-
-        <div class="d-flex flex-wrap">
-            <button type="submit" class="btn btn-primary mr-2 mb-2">
-                <i class="fas fa-filter"></i> Apply Filters
-            </button>
-            <a href="{% url 'movie_list' %}" class="btn btn-outline-secondary mb-2">
-                Clear Filters
-            </a>
-        </div>
-    </form>
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h5 class="mb-0">Movies</h5>
-        <span class="badge badge-primary p-2">{{ matching_count }} matching movies</span>
-    </div>
-
-    <div class="row">
-        {% for movie in movies %}
-        <div class="col-lg-4 col-md-6 mb-4">
-            <div class="card h-100 shadow-sm movie-card">
-                {% if movie.image %}
-                <img src="{{ movie.image.url }}" class="card-img-top movie-poster" alt="{{ movie.name }}">
-                {% endif %}
-
-                <div class="card-body">
-                    <h5 class="card-title">{{ movie.name }}</h5>
-                    <p class="mb-2">
-                        <i class="fas fa-star text-warning"></i> {{ movie.rating }}/5
-                    </p>
-                    <p class="text-muted small">{{ movie.cast|truncatechars:100 }}</p>
-                    {% if movie.release_date %}
-                    <p class="small mb-0">Release: {{ movie.release_date }}</p>
-                    {% endif %}
-                </div>
-
-                <div class="card-footer bg-white">
-                    <a href="{% url 'theater_list' movie.id %}" class="btn btn-outline-primary btn-block">
-                        View Theaters
-                    </a>
-                </div>
-            </div>
-        </div>
-        {% empty %}
-        <div class="col-12 text-center py-5">
-            <h4>No movies found</h4>
-            <p class="text-muted">Try changing your search or filters.</p>
-        </div>
-        {% endfor %}
-    </div>
-
-    {% if page_obj.has_other_pages %}
-    <nav aria-label="Movie pagination">
-        <ul class="pagination justify-content-center">
-
-            {% if page_obj.has_previous %}
-            <li class="page-item">
-                <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>
-            </li>
-            {% endif %}
-
-            <li class="page-item active">
-                <span class="page-link">
-                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
-                </span>
-            </li>
-
-            {% if page_obj.has_next %}
-            <li class="page-item">
-                <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.next_page_number }}">Next</a>
-            </li>
-            {% endif %}
-
-        </ul>
-    </nav>
-    {% endif %}
-
-    {% if recommendations %}
-    <hr class="my-5">
-    <h3 class="mb-4">Recommended for You</h3>
-
-    <div class="row">
-        {% for movie in recommendations %}
-        <div class="col-md-3 mb-4">
-            <div class="card h-100 shadow-sm">
-                {% if movie.image %}
-                <img src="{{ movie.image.url }}" class="card-img-top movie-poster" alt="{{ movie.name }}">
-                {% endif %}
-                <div class="card-body">
-                    <h5>{{ movie.name }}</h5>
-                    <p><i class="fas fa-star text-warning"></i> {{ movie.rating }}/5</p>
-                </div>
-                <div class="card-footer bg-white">
-                    <a href="{% url 'theater_list' movie.id %}" class="btn btn-sm btn-outline-primary btn-block">
-                        View Theaters
-                    </a>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-    {% endif %}
-
+<div class="py-3">
+  <h2>Movies</h2>
+  <form method="get" class="form-row">
+    <div class="col-12 mb-2"><input class="form-control" name="search" value="{{ f.search }}" placeholder="Search by title"></div>
+    <div class="col-6 col-md-3 mb-2"><select class="form-control" name="genre"><option value="">All genres</option>
+      {% for g in genres %}<option value="{{ g.id }}" {% if f.genre == g.id|stringformat:"s" %}selected{% endif %}>{{ g.name }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-3 mb-2"><select class="form-control" name="language"><option value="">All languages</option>
+      {% for l in languages %}<option value="{{ l.id }}" {% if f.language == l.id|stringformat:"s" %}selected{% endif %}>{{ l.name }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-3 mb-2"><select class="form-control" name="city"><option value="">All cities</option>
+      {% for c in cities %}<option {% if f.city == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-3 mb-2"><select class="form-control" name="theater"><option value="">All theaters</option>
+      {% for t in theaters %}<option {% if f.theater == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-3 mb-2"><label class="mb-0">Release date</label><input type="date" class="form-control" name="release_date" value="{{ f.release_date }}"></div>
+    <div class="col-6 col-md-3 mb-2"><label class="mb-0">Show date</label><input type="date" class="form-control" name="show_date" value="{{ f.show_date }}"></div>
+    <div class="col-6 col-md-3 mb-2"><label class="mb-0">Show timing</label><select class="form-control" name="timing"><option value="">Any time</option>
+      <option value="morning" {% if f.timing == "morning" %}selected{% endif %}>Morning</option>
+      <option value="afternoon" {% if f.timing == "afternoon" %}selected{% endif %}>Afternoon</option>
+      <option value="evening" {% if f.timing == "evening" %}selected{% endif %}>Evening</option></select></div>
+    <div class="col-6 col-md-3 mb-2"><label class="mb-0">Minimum rating</label><input type="number" min="0" max="10" class="form-control" name="rating" value="{{ f.rating }}"></div>
+    <div class="col-6 col-md-3 mb-2"><select class="form-control" name="sort">
+      <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest releases</option>
+      <option value="popularity" {% if sort == "popularity" %}selected{% endif %}>Popularity</option>
+      <option value="rating" {% if sort == "rating" %}selected{% endif %}>Rating</option>
+      <option value="price_low" {% if sort == "price_low" %}selected{% endif %}>Price: low to high</option>
+      <option value="price_high" {% if sort == "price_high" %}selected{% endif %}>Price: high to low</option></select></div>
+    <div class="col-6 col-md-3 mb-2"><button class="btn btn-primary btn-block">Apply</button></div>
+    <div class="col-12 col-md-3 mb-2"><a class="btn btn-light btn-block" href="{% url 'movie_list' %}">Clear</a></div>
+  </form>
+  <p><strong>{{ total }}</strong> matching movie{{ total|pluralize }}</p>
+  <div class="row">
+    {% for movie in movies %}
+    <div class="col-6 col-md-3 mb-4"><div class="card h-100">
+      {% if movie.image %}<img class="card-img-top" src="{{ movie.image.url }}" alt="{{ movie.name }}">{% endif %}
+      <div class="card-body p-2"><h6><a href="{% url 'movie_detail' movie.id %}">{{ movie.name }}</a></h6>
+        <small>⭐ {{ movie.rating }}{% if movie.min_price %} · from ₹{{ movie.min_price }}{% endif %}</small></div>
+    </div></div>
+    {% empty %}<p class="col-12">No movies match these filters.</p>{% endfor %}
+  </div>
+  {% if movies.has_previous %}<a class="btn btn-light" href="?{{ query }}&page={{ movies.previous_page_number }}">Previous</a>{% endif %}
+  <span>Page {{ movies.number }} of {{ movies.paginator.num_pages }}</span>
+  {% if movies.has_next %}<a class="btn btn-light" href="?{{ query }}&page={{ movies.next_page_number }}">Next</a>{% endif %}
+  {% if recommended %}<h4 class="mt-4">Recommended for you</h4><ul>
+    {% for m in recommended %}<li><a href="{% url 'movie_detail' m.id %}">{{ m.name }}</a></li>{% endfor %}</ul>{% endif %}
 </div>
-
-<style>
-.movie-poster {
-    height: 350px;
-    object-fit: cover;
-}
-.movie-card {
-    transition: transform .25s ease, box-shadow .25s ease;
-}
-.movie-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 20px rgba(0,0,0,.12) !important;
-}
-</style>
 {% endblock %}

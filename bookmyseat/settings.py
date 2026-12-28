@@ -88,7 +88,10 @@ RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET")
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
 SITE_URL = os.getenv("SITE_URL", "http://127.0.0.1:8000")
 
-CELERY_BROKER_URL = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0")
+CELERY_BROKER_URL = os.getenv("REDIS_URL") or (
+    "vercel://" if os.getenv("VERCEL") else "redis://127.0.0.1:6379/0")
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_TASK_ACKS_LATE = True
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
     "expire-pending-bookings": {
