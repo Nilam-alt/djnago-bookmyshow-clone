@@ -8,6 +8,7 @@
   .toolbar summary::-webkit-details-marker { display: none; }
   #filterBox { position: absolute; left: 15px; right: 15px; top: 100%; margin-top: 8px; z-index: 20; background: #fff; border-radius: 16px; padding: 18px; max-height: 70vh; overflow-y: auto; box-shadow: 0 16px 40px rgba(0,0,0,.25); }
   .section-title { border-bottom: 0; border-left: 5px solid #e8365d; padding: 0 0 0 12px; }
+  @media (max-width: 576px) { .toolbar { flex-wrap: wrap; } #searchRow { flex: 0 0 100%; } .toolbar details { margin: 8px 0 0; } #searchRow .form-control { font-size: 14px; padding-left: 12px; } #searchRow .btn { padding-left: 14px; padding-right: 14px; } }
 </style>
 <div class="container toolbar">
   <div id="searchRow">
