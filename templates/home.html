@@ -64,7 +64,9 @@
     .home-features h5 { color: #e8365d; font-weight: 700; }
   </style>
   
+  
   {% include "movies/filter_bar.html" %}
+  {% include "movies/slider.html" %}
   <div class="container mt-4">
     {% if not user.is_authenticated %}
     <div class="alert alert-info" role="alert">
